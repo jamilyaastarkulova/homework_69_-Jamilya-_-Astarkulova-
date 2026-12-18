@@ -7,6 +7,10 @@ from django.http import JsonResponse
 from django.http import HttpResponseRedirect, HttpResponseNotFound, Http404
 from django.views import View
 
+class Index(View):
+    def get(self, request):
+        return render(request, "index.html")
+
 class Numbers(View):
     def numbers(self, request):
         data = json.loads(request.body)
