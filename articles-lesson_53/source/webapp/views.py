@@ -1,18 +1,53 @@
+from http import HTTPStatus
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
-from django.http import json, JsonResponse
+import json
+from django.http import JsonResponse
 from django.http import HttpResponseRedirect, HttpResponseNotFound, Http404
-
-def index_view(request):
-    context = {
-        'articles': Article.objects.all()
-    }
-    return render(request, 'index.html', context)
+from django.views import View
 
 class Numbers(View):
-    def get(self, request, *args, **kwargs):
-        fields = (first_num, second_num)
-        numbers = Number.objects.values(*fields)
-        return JsonResponse(list(numbers), safe=False)
+    def numbers(self, request):
+        data = json.loads(request.body)
+        a = data.get("A")
+        b = data.get("B")
+        if isinstance(a, bool) or isinstance(b, bool):
+            return None
+        if not isinstance(a, (int, float)) or not isinstance(b, (int, float)):
+            return None
+        return a, b
 
-    def
+class Add(View):
+    def post(self, request):
+        data = self.numbers()
+        if not data:
+            return JsonResponse({"error": "Invalid data"}, status=HTTPStatus.BAD_REQUEST)
+        a, b = data
+        return JsonResponse({"answer": a + b}, HTTPStatus.OK)
+
+class Subtract(View):
+    def post(self, request):
+        data = self.numbers()
+        if not data:
+            return JsonResponse({"error": "Invalid data"}, status=HTTPStatus.BAD_REQUEST)
+        a, b = data
+        return JsonResponse({"answer": a - b}, HTTPStatus.OK)
+
+class Multiply(View):
+    def post(self, request):
+        data = self.numbers()
+        if not data:
+            return JsonResponse({"error": "Invalid data"}, status=HTTPStatus.BAD_REQUEST)
+        a, b = data
+        return JsonResponse({"answer": a * b}, HTTPStatus.OK)
+
+class Divide(View):
+    def post(self, request):
+        data = self.numbers()
+        if not data:
+            return JsonResponse({"error": "Invalid data"}, status=HTTPStatus.BAD_REQUEST)
+        a, b = data
+        if b == 0:
+            return JsonResponse({"error": "Division by zero"}, status=HTTPStatus.BAD_REQUEST)
+        return JsonResponse({"answer": a / b}, HTTPStatus.OK)
